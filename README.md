@@ -62,12 +62,23 @@ Example against a Red Bear OS build:
 
 ### Inside GRUB
 
-Add to GRUB's `conf/fs.mk` (or equivalent):
-```makefile
-module = { name = redoxfs; common = fs/redoxfs.c; };
+Copy the module files into a GRUB source tree:
+
+```bash
+cp src/redoxfs.c  grub-core/fs/redoxfs.c
+cp src/redoxfs.h  include/grub/redoxfs.h
+cp src/seahash.c  grub-core/fs/seahash.c
 ```
 
-Copy `src/redoxfs.c` and `src/redoxfs.h` into GRUB's `grub-core/fs/` directory (seahash.c is already `#include`d by redoxfs.c).
+Register the module in `grub-core/Makefile.core.def`:
+```makefile
+module = {
+  name = redoxfs;
+  common = fs/redoxfs.c;
+};
+```
+
+The module files in the GRUB tree need minor adaptations (include paths, `grub_memcpy`/`grub_memcmp`/`grub_memset` mappings). Verified compiling cleanly against GRUB 2.12 headers.
 
 ## Testing
 
